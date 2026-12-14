@@ -1,8 +1,16 @@
-#' Calculate 1 vs. All standard fold change for each gene x cell type, wrapper
-#' function for `scran::findMarkers()`.
+#' Calculate 1 vs. All standard fold change for each gene x cell type
 #'
 #' For each cell type, this function computes the statistics comparing that cell
-#' type (the "1") against all other cell types combined ("All").
+#' type (the "1") against all other cell types combined ("All"). These are the
+#' t-test statistics that `scran::findMarkers(test.type = "t")` computed for two
+#' groups. `DeconvoBuddies` computes them itself since `scran` deprecated
+#' `findMarkers()` in Bioconductor 3.24, so the results don't change.
+#'
+#' Without `mod`, this is a Welch t-test of the cell type vs. all other cells,
+#' and the standard log fold change uses the pooled standard deviation of both
+#' groups. With `mod`, this is a t-test from a linear model with both groups
+#' and the terms of `mod`, and the standard log fold change uses the residual
+#' standard deviation.
 #'
 #' See <https://github.com/MarioniLab/scran/issues/57> for a more in depth
 #' discussion about the standard log fold change statistics provided by
@@ -21,10 +29,9 @@
 #' @param cellType_col Column name on `colData(sce)` that denotes the cell type.
 #' @param add_symbol A `logical(1)` indicating whether to add the gene symbol
 #' column to the marker stats table.
-#' @param mod A `character(1)` string specifying the model used as design in
-#' `scran::findMarkers()`. It can be `NULL` (default) if there are no blocking
-#' terms with uninteresting
-#' factors as documented at [pairwiseTTests][scran::pairwiseTTests].
+#' @param mod A `character(1)` string specifying a model formula with the
+#' uninteresting factors to adjust for, such as `"~BrNum"` for the donor. It
+#' can be `NULL` (default) if there are no uninteresting factors.
 #' @param verbose A `logical(1)` choosing whether to print progress messages or
 #' not.
 #' @param direction A `character(1)` for the choice of direction tested for
@@ -33,8 +40,7 @@
 #' @param BPPARAM A \linkS4class{BiocParallelParam} object specifying how to
 #' parallelize computation across cell types.
 #' @param raw_logFC A `logical(1)`: whether to also return non-standardized log
-#' fold change values in addition to the standardized values. Note that setting
-#' this to `TRUE` roughly doubles run time.
+#' fold change values in addition to the standardized values.
 #'
 #' @return A `tibble::tibble()` of 1 vs. ALL standard log fold change + p-values
 #' for each gene x cell type.
@@ -77,7 +83,6 @@
 #'
 #' @importFrom purrr map
 #' @importFrom dplyr mutate
-#' @importFrom scran findMarkers
 #' @importFrom tibble rownames_to_column as_tibble add_column
 #' @importFrom BiocParallel bplapply SerialParam
 findMarkers_1vAll <- function(sce,
@@ -103,7 +108,7 @@ findMarkers_1vAll <- function(sce,
 
     if (!is.null(mod)) {
         mod <- with(pd, stats::model.matrix(as.formula(mod)))
-        mod <- mod[, -1, drop = FALSE] # intercept otherwise automatically dropped by `findMarkers()`
+        mod <- mod[, -1, drop = FALSE] # the intercept is given by the cell type groups
     }
 
     markers.t.1vAll <- BiocParallel::bplapply(
@@ -111,30 +116,13 @@ findMarkers_1vAll <- function(sce,
         function(x, sce, assay_name, mod, direction, verbose, raw_logFC) {
             if (verbose) cli::cli_inform(c("i" = "{format(Sys.time())} - Find markers for: {x}"))
 
-            sce$contrast <- ifelse(sce[[cellType_col]] == x, 1, 0)
-
-            fm.std <- scran::findMarkers(sce,
-                groups = sce$contrast,
-                assay.type = assay_name, design = mod, test.type = "t",
-                std.lfc = TRUE,
-                direction = direction, pval.type = "all", full.stats = TRUE
+            .one_vs_all_t_test(
+                SummarizedExperiment::assay(sce, assay_name),
+                target = sce[[cellType_col]] == x,
+                design = mod,
+                direction = direction,
+                raw_logFC = raw_logFC
             )
-            fm.std <- fm.std[[2]]$stats.0
-            colnames(fm.std)[[1]] <- "std.logFC"
-
-            if (raw_logFC) {
-                fm <- scran::findMarkers(sce,
-                    groups = sce$contrast,
-                    assay.type = assay_name, design = mod, test.type = "t",
-                    direction = direction, pval.type = "all", full.stats = TRUE
-                )
-                fm <- fm[[2]]$stats.0
-                result <- cbind(fm.std, fm[, 1, drop = FALSE])
-            } else {
-                result <- fm.std
-            }
-
-            return(result)
         },
         BPPARAM = BPPARAM,
         sce = sce,

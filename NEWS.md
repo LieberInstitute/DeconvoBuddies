@@ -1,3 +1,17 @@
+# DeconvoBuddies 1.7.3
+
+BUG FIXES
+
+* `findMarkers_1vAll()` no longer uses `scran::findMarkers()`, which `scran`
+deprecated in Bioconductor 3.24 in favor of `scrapper::scoreMarkers.se()`.
+Calling it led to one deprecation warning for `scran::pairwiseTTests()` per
+cell type, which `R CMD check` reported as a WARNING in the examples. The
+`scrapper` functions report other statistics (such as Cohen's d and AUC) without
+p-values, so `findMarkers_1vAll()` now computes the same t-tests itself, using
+`scuttle::fitLinearModel()` when `mod` is provided. The results are the same as
+before (up to numerical precision) and `scran` is no longer a dependency.
+Setting `raw_logFC = TRUE` no longer doubles the run time.
+
 # DeconvoBuddies 1.7.2
 
 SIGNIFICANT USER-VISIBLE CHANGES

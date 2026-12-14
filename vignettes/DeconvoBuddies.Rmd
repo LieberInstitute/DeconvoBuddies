@@ -53,7 +53,23 @@ bib <- c(
     RColorBrewer = citation("RColorBrewer")[1],
     reshape2 = citation("reshape2")[1],
     S4Vectors = citation("S4Vectors")[1],
-    scran = citation("scran")[1],
+    ## scran is no longer used, but findMarkers_1vAll() computes the same
+    ## statistics as scran::findMarkers()
+    scran = bibentry(
+        bibtype = "Article",
+        author = c(
+            person(given = c("Aaron", "T.", "L."), family = "Lun"),
+            person(given = c("Davis", "J."), family = "McCarthy"),
+            person(given = c("John", "C."), family = "Marioni")
+        ),
+        title = "A step-by-step workflow for low-level analysis of single-cell RNA-seq data with Bioconductor",
+        journal = "F1000Res.",
+        year = "2016",
+        volume = "5",
+        pages = "2122",
+        doi = "10.12688/f1000research.9501.2"
+    ),
+    scuttle = citation("scuttle")[1],
     SingleCellExperiment = citation("SingleCellExperiment")[1],
     spatialLIBD = citation("spatialLIBD")[1],
     stats = citation("stats")[1],
@@ -402,6 +418,7 @@ made possible thanks to:
 * `r CRANpkg("reshape2")` `r Citep(bib[["reshape2"]])`
 * `r Biocpkg("S4Vectors")` `r Citep(bib[["S4Vectors"]])`
 * `r Biocpkg("scran")` `r Citep(bib[["scran"]])`
+* `r Biocpkg("scuttle")` `r Citep(bib[["scuttle"]])`
 * `r Biocpkg("SingleCellExperiment")` `r Citep(bib[["SingleCellExperiment"]])`
 * `r Biocpkg("spatialLIBD")` `r Citep(bib[["spatialLIBD"]])`
 * `r CRANpkg("stats")` `r Citep(bib[["stats"]])`

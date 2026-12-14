@@ -2,8 +2,7 @@
 % Please edit documentation in R/findMarkers_1vAll.R
 \name{findMarkers_1vAll}
 \alias{findMarkers_1vAll}
-\title{Calculate 1 vs. All standard fold change for each gene x cell type, wrapper
-function for \code{scran::findMarkers()}.}
+\title{Calculate 1 vs. All standard fold change for each gene x cell type}
 \usage{
 findMarkers_1vAll(
   sce,
@@ -30,10 +29,9 @@ see \code{assayNames(sce)} for possible values.}
 \item{add_symbol}{A \code{logical(1)} indicating whether to add the gene symbol
 column to the marker stats table.}
 
-\item{mod}{A \code{character(1)} string specifying the model used as design in
-\code{scran::findMarkers()}. It can be \code{NULL} (default) if there are no blocking
-terms with uninteresting
-factors as documented at \link[scran:pairwiseTTests]{pairwiseTTests}.}
+\item{mod}{A \code{character(1)} string specifying a model formula with the
+uninteresting factors to adjust for, such as \code{"~BrNum"} for the donor. It
+can be \code{NULL} (default) if there are no uninteresting factors.}
 
 \item{verbose}{A \code{logical(1)} choosing whether to print progress messages or
 not.}
@@ -46,8 +44,7 @@ p-values: if \code{"up"} genes with logFC < 0 will have \code{p.value = 1}.}
 parallelize computation across cell types.}
 
 \item{raw_logFC}{A \code{logical(1)}: whether to also return non-standardized log
-fold change values in addition to the standardized values. Note that setting
-this to \code{TRUE} roughly doubles run time.}
+fold change values in addition to the standardized values.}
 }
 \value{
 A \code{tibble::tibble()} of 1 vs. ALL standard log fold change + p-values
@@ -66,9 +63,18 @@ helpful for plotting.
 }
 \description{
 For each cell type, this function computes the statistics comparing that cell
-type (the "1") against all other cell types combined ("All").
+type (the "1") against all other cell types combined ("All"). These are the
+t-test statistics that \code{scran::findMarkers(test.type = "t")} computed for two
+groups. \code{DeconvoBuddies} computes them itself since \code{scran} deprecated
+\code{findMarkers()} in Bioconductor 3.24, so the results don't change.
 }
 \details{
+Without \code{mod}, this is a Welch t-test of the cell type vs. all other cells,
+and the standard log fold change uses the pooled standard deviation of both
+groups. With \code{mod}, this is a t-test from a linear model with both groups
+and the terms of \code{mod}, and the standard log fold change uses the residual
+standard deviation.
+
 See \url{https://github.com/MarioniLab/scran/issues/57} for a more in depth
 discussion about the standard log fold change statistics provided by
 \code{scran::findMarkers()}.
