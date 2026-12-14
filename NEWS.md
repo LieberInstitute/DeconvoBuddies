@@ -1,3 +1,55 @@
+# DeconvoBuddies 1.6.1
+
+* This release version now has the same code as the development version
+1.7.3, with the changes listed below for versions 1.7.1 to 1.7.3. It also
+includes earlier changes from GitHub that were not in Bioconductor when the
+RELEASE_3_24 branch was created: `plot_marker_express_ALL()` now warns about
+cell types missing from `stats` and skips them, instead of stopping with an
+error.
+
+# DeconvoBuddies 1.7.3
+
+BUG FIXES
+
+* `findMarkers_1vAll()` no longer uses `scran::findMarkers()`, which `scran`
+deprecated in Bioconductor 3.24 in favor of `scrapper::scoreMarkers.se()`.
+Calling it led to one deprecation warning for `scran::pairwiseTTests()` per
+cell type, which `R CMD check` reported as a WARNING in the examples. The
+`scrapper` functions report other statistics (such as Cohen's d and AUC) without
+p-values, so `findMarkers_1vAll()` now computes the same t-tests itself, using
+`scuttle::fitLinearModel()` when `mod` is provided. The results are the same as
+before (up to numerical precision) and `scran` is no longer a dependency.
+Setting `raw_logFC = TRUE` no longer doubles the run time.
+
+# DeconvoBuddies 1.7.2
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* `DeconvoBuddies` now uses `cli` and `rlang` for its error, warning, and other
+messages, following the tidyverse style, as done in `biocthis` for
+<https://github.com/lcolladotor/biocthis/issues/47>. The warning of
+`get_mean_ratio()` about cell types with fewer than 10 cells now lists them.
+
+# DeconvoBuddies 1.7.1
+
+MINOR IMPROVEMENTS
+
+* Updated the GitHub Actions workflow with `biocthis::use_bioc_github_action()`
+from `biocthis` version 1.25.24, keeping the lines specific to `DeconvoBuddies`.
+* Added the R-universe GitHub Actions workflow with
+`biocthis::use_bioc_runiverse_action()`. It runs the same build, check, and
+`BiocCheck` steps that R-universe runs for Bioconductor packages. The `README`
+now has two R-universe badges: one for the Bioconductor R-universe checks at
+<https://bioc.r-universe.dev/DeconvoBuddies> and one for the results of this workflow.
+* The `URL` field of `DESCRIPTION` and `_pkgdown.yml` now include the URL of
+the documentation website, as `pkgdown::check_pkgdown()` requires.
+
+# DeconvoBuddies 1.3.4
+
+NEW FEATURE
+
+Increased flexibility with `plot_marker_express_ALL`
+
 # DeconvoBuddies 1.3.3
 
 NEW FEATURE

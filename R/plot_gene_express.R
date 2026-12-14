@@ -144,24 +144,22 @@ plot_gene_express <- function(
   facet_scales <- ifelse(free_y, "free_y", "fixed")
 
     if (!category %in% colnames(colData(sce))) {
-        stop(
-            category,
-            "' is not a column name in colData(sce), check that `category` matches this sce",
-            call. = FALSE
-        )
+        cli::cli_abort(c(
+            "{.val {category}} is not a column name in {.code colData(sce)}.",
+            "i" = "Check that {.arg category} matches this {.arg sce}."
+        ))
     }
   
   if(!is.null(label_points)){
     if (!label_points %in% colnames(colData(sce))) {
-      stop(
-        label_points,
-        "' is not a column name in colData(sce), check that `label_points` matches this sce",
-        call. = FALSE
-      )
+      cli::cli_abort(c(
+        "{.val {label_points}} is not a column name in {.code colData(sce)}.",
+        "i" = "Check that {.arg label_points} matches this {.arg sce}."
+      ))
     } 
     
     if(!plot_points){
-      warning("`plot_points` Must be set to TRUE for to label points")
+      cli::cli_warn("{.arg plot_points} must be set to {.code TRUE} to label points.")
     }
   }
   

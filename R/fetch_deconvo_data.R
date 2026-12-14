@@ -103,7 +103,7 @@ fetch_deconvo_data <- function(type = c("rse_gene", "sce", "sce_DLPFC_example"),
         sce_path <- spatialLIBD::fetch_data("spatialDLPFC_snRNAseq")
         return(sce_path)
     } else {
-        stop("Datatype Unkown")
+        cli::cli_abort("Unknown {.arg type}: {.val {type}}.")
     }
 
     file_path <- file.path(destdir, file_name)
@@ -114,7 +114,10 @@ fetch_deconvo_data <- function(type = c("rse_gene", "sce", "sce_DLPFC_example"),
 
         if (record %in% names(q)) {
             ## ExperimentHub has the data
-            message(Sys.time(), " Access ExperimentHub ", record)
+            cli::cli_inform(c(
+                "i" = "{format(Sys.time())} accessing ExperimentHub record
+                {record}."
+            ))
             return(eh[[record]])
         } else {
             ## ExperimentHub backup: download from Dropbox
@@ -123,7 +126,7 @@ fetch_deconvo_data <- function(type = c("rse_gene", "sce", "sce_DLPFC_example"),
     }
 
     ## Now load the data if possible
-    message(Sys.time(), " loading file ", file_path)
+    cli::cli_inform(c("i" = "{format(Sys.time())} loading file {.path {file_path}}."))
 
     if (type == "rse_gene") {
         load(file_path)

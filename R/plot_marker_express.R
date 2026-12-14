@@ -93,7 +93,10 @@ plot_marker_express <- function(sce,
     # return(stats_filter)
 
     if (!any(stats_filter$gene_col %in% rownames(sce))) {
-        warning("genes from gene_col don't match rownames(sce), be sure to supply the correct column from stats")
+        cli::cli_warn(c(
+            "Genes from {.arg gene_col} don't match {.code rownames(sce)}.",
+            "i" = "Be sure to supply the correct column from {.arg stats}."
+        ))
     }
 
     marker_sce <- sce[stats_filter$gene_col, ]

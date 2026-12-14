@@ -265,16 +265,16 @@ marker_stats_MeanRatio |>
 
 To further explore cell type marker genes it can be helpful to also
 calculate the 1vALL stats for the dataset. To help with this we have
-included the function `DeconvoBuddies::findMarkers_1vALL()`, which is a
-wrapper for `scran::findMarkers()` that iterates through cell types and
-creates an table output in a compatible with the output
+included the function `DeconvoBuddies::findMarkers_1vALL()`, which computes
+the t-test statistics of `scran::findMarkers()` for each cell type against all
+other cells and creates a table output compatible with the output of
 `DeconvoBuddies::get_mean_ratio()`.
 
 Similarity to `get_mean_ratio` this function requires the `sce` object,
 `cellType_col` to define cell types, and `assay_name`. But
-`findMarkers_1vALL()` also takes a model (`mod`) to use as design in
-`scran::findMarkers()`, in this example we will control for donor which
-is stored as `BrNum`.
+`findMarkers_1vALL()` also takes a model (`mod`) with the uninteresting factors
+to adjust for. In this example we will control for donor which is stored as
+`BrNum`.
 
 Note this function can by default take a bit of time to run. However, the
 computation can be parallelized by cell type with a nearly linear speedup with

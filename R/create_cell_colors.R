@@ -107,14 +107,19 @@ create_cell_colors <- function(cell_types = c(
 
     ## check palette selection
     if (is.null(palette_name) & is.null(palette)) {
-        stop("must select a palette_name or provide custom palette")
+        cli::cli_abort(
+            "You must select a {.arg palette_name} or provide a custom
+            {.arg palette}."
+        )
     } else if (!is.null(palette)) { ## use custom palette
         stopifnot(is.character(palette))
         cell_colors <- palette
-        message(sprintf("Creating custom palette for %d broad cell types", nct))
+        cli::cli_inform("Creating custom palette for {nct} broad cell type{?s}.")
     } else { ## use user provided palette
         palette_name <- match.arg(palette_name)
-        message(sprintf("Creating %s palette for %d broad cell types", palette_name, nct))
+        cli::cli_inform(
+            "Creating {palette_name} palette for {nct} broad cell type{?s}."
+        )
 
         if (palette_name == "gg") {
             cell_colors <- gg_color_hue(nct)
@@ -136,7 +141,11 @@ create_cell_colors <- function(cell_types = c(
 
     #### match cell types and colors ####
     if (length(cell_colors) < nct) { ## error if not enough colors
-        stop(sprintf("more cell types (%d) than colors in palette (%d)", nct, length(cell_colors)))
+        cli::cli_abort(c(
+            "There are more cell types than colors in the palette.",
+            "x" = "Found {nct} broad cell type{?s} but only
+            {length(cell_colors)} color{?s} in the palette."
+        ))
     } else if (length(cell_colors) > nct) { ## subset large palette
         # message(sprintf("more colors (%d) than cell types (%d), using first (%d) colors", length(cell_colors), nct, nct))
         cell_colors <- cell_colors[seq(nct)]
@@ -156,7 +165,10 @@ create_cell_colors <- function(cell_types = c(
                 split_cell_types[.y]
             )
         )
-        message(sprintf("Creating fine cell type gradients for %d cell types", length(split_scale_colors)))
+        cli::cli_inform(
+            "Creating fine cell type gradients for
+            {length(split_scale_colors)} cell type{?s}."
+        )
         split_scale_colors <- unlist(split_scale_colors)
         cell_colors <- c(cell_colors, split_scale_colors)
         cell_colors <- list(

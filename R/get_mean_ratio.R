@@ -100,11 +100,23 @@ get_mean_ratio <- function(sce,
 
     ct_table <- table(sce[[cellType_col]])
 
-    if (any(ct_table < 10)) warning("One or more cell types has < 10 cells, this may result in unstable marker genes results. Check details of get_mean_ratio() for more info")
+    if (any(ct_table < 10)) {
+        cli::cli_warn(c(
+            "One or more cell types has < 10 cells, this may result in
+            unstable marker gene results.",
+            "x" = "Cell type{?s} with < 10 cells:
+            {.val {names(ct_table)[ct_table < 10]}}.",
+            "i" = "Check the details of {.fn get_mean_ratio} for more info."
+        ))
+    }
 
     sce_assay <- SummarizedExperiment::assays(sce)[[assay_name]]
     if (class(sce_assay)[1] == "DelayedMatrix") {
-        warning("Assay is a DelayedMatrix. For considerably faster marker finding, consider bringing in memory as a dgCMatrix.")
+        cli::cli_warn(c(
+            "Assay {.val {assay_name}} is a {.cls DelayedMatrix}.",
+            "i" = "For considerably faster marker finding, consider bringing
+            it in memory as a {.cls dgCMatrix}."
+        ))
     }
 
     ## Get mean and median expression for each gene for each cell type
@@ -155,7 +167,11 @@ get_mean_ratio <- function(sce,
         if (gene_ensembl %in% colnames(SummarizedExperiment::rowData(sce))) {
             ratio_tables$gene_ensembl <- SummarizedExperiment::rowData(sce)[ratio_tables$gene, ][[gene_ensembl]]
         } else {
-            warning("'", gene_ensembl, "' not in col rowData, gene_ensembl not included in output")
+            cli::cli_warn(
+                "{.val {gene_ensembl}} is not a column in
+                {.code rowData(sce)}, so {.arg gene_ensembl} is not included
+                in the output."
+            )
         }
     }
 
@@ -163,7 +179,10 @@ get_mean_ratio <- function(sce,
         if (gene_name %in% colnames(SummarizedExperiment::rowData(sce))) {
             ratio_tables$gene_name <- SummarizedExperiment::rowData(sce)[ratio_tables$gene, ][[gene_name]]
         } else {
-            warning("'", gene_name, "' not in col rowData, gene_name not included in output")
+            cli::cli_warn(
+                "{.val {gene_name}} is not a column in {.code rowData(sce)},
+                so {.arg gene_name} is not included in the output."
+            )
         }
     }
 

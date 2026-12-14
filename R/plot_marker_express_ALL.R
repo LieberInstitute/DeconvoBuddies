@@ -53,8 +53,14 @@ plot_marker_express_ALL <- function(sce,
     }
 
     if (!all(cell_types %in% stats$cellType.target)) {
-        # missing <- cell_types[!cell_types %in% stats$cellType.target]
-        stop("Stats is missing cell types, check you're using the correct marker stats data and cellType_col")
+        missing <- cell_types[!cell_types %in% stats$cellType.target]
+        cli::cli_warn(c(
+            "{.arg stats} is missing cell types, check that you're using the
+            correct marker stats data and {.arg cellType_col}.",
+            "x" = "Missing: {.val {missing}}."
+        ))
+        
+        cell_types <- cell_types[cell_types %in% stats$cellType.target]
     }
 
     marker_plots <- purrr::map(

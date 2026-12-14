@@ -57,7 +57,7 @@ plot_marker_express_List <- function(
     stopifnot(cellType_col %in% colnames(colData(sce)))
 
     if (!identical(rownames(sce), SummarizedExperiment::rowData(sce)[[gene_name_col]])) {
-        message("Using ", gene_name_col, " as gene names")
+        cli::cli_inform(c("i" = "Using {.field {gene_name_col}} as gene names."))
         rownames(sce) <- SummarizedExperiment::rowData(sce)[[gene_name_col]]
     }
 
